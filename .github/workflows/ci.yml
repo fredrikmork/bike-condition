@@ -14,8 +14,8 @@ concurrency:
   # Cancel superseded runs on PRs; let every push to main finish.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# `next build` is intentionally not run here — Vercel builds every PR.
-# Job ids/names must stay `lint`, `typecheck`, `test`: the main-branch
+# `build` runs `next build` (Vercel previews are off for renovate/* branches).
+# Job ids/names must stay `lint`, `typecheck`, `test`, `build`: the main-branch
 # ruleset requires status checks with exactly these names.
 jobs:
   lint:
@@ -59,3 +59,22 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run test
+
+  # Required check instead of Vercel: Renovate rebases trigger many previews and
+  # hit Vercel's daily deployment limit, so renovate/* previews are disabled in
+  # vercel.json and the compile check runs here. Builds without any secrets.
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
