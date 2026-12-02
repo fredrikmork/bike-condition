@@ -53,6 +53,19 @@
       "matchUpdateTypes": ["minor"],
       "automerge": false,
       "addLabels": ["major"]
+    },
+    {
+      "description": "next-auth is on 5.0.0-beta.x: beta bumps can break auth without a major. Never automerge; the `major` label sends them to the renovate-agent for assessment.",
+      "matchPackageNames": ["next-auth"],
+      "automerge": false,
+      "addLabels": ["major"]
+    },
+    {
+      "description": "A Node.js major changes the production runtime (engines.node / .nvmrc are pinned to 24). Human decision only: `needs-review` makes the renovate-agent skip it.",
+      "matchPackageNames": ["node", "@types/node"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "addLabels": ["major", "needs-review"]
     }
   ]
 }
