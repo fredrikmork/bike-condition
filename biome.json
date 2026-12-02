@@ -18,7 +18,9 @@
       "!**/pnpm-lock.yaml",
       "!**/src/components/ui",
       "!**/src/app/globals.css",
-      "!**/*.md"
+      "!**/*.md",
+      "!**/*.yml",
+      "!**/*.yaml"
     ]
   },
   "css": {
