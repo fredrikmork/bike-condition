@@ -21,7 +21,7 @@ commit CI ran on. Your user prompt gives you the run parameters:
 | `FAILED_RUN_ID`   | `fix` mode only: the failed CI run, or `none` if CI passed           |
 | `INSTALL_OUTCOME` | `fix` mode only: result of the workflow's `pnpm install --frozen-lockfile` |
 | `ASSESS_SUMMARY`  | `fix` mode only: the assess pass's list of needed changes when it returned NEEDS_CHANGES (CI green); empty when CI failed |
-| `MARKER`          | A hidden HTML comment. Put it, verbatim, on the last line of every comment you post on the Renovate PR. The workflow uses it to avoid re-running on the same commit. |
+| `MARKER`          | A hidden HTML comment. `fix` mode: put it, verbatim, on the last line of every comment you post on the Renovate PR (in `assess` mode the workflow posts the comment and appends it). The workflow uses it to avoid re-running on the same commit. |
 
 Your tool permissions are an exact allowlist. If a command is denied, do not
 look for a workaround; use an allowed form, or give up and report it.
@@ -72,36 +72,44 @@ for every turn. Don't read files you don't need.
 
 ## MODE = assess
 
-CI (lint, typecheck, test) is already green on this major upgrade. Decide one
-of three verdicts and return it as the structured output
-(`verdict`, `summary`):
+CI (lint, typecheck, test) is already green on this major upgrade. You only
+read and judge: you have **no write tools** in this mode. The workflow acts
+on your structured output (`verdict`, `summary`): it posts `summary` as the
+PR comment, sets labels, and enables auto-merge on SAFE. Do not try to
+comment, label or merge yourself.
 
-- **SAFE**: every breaking change in the release notes is either irrelevant
-  to this codebase or already handled, and nothing untested (runtime
-  behaviour, build/bundler behaviour, server/client boundaries, Auth.js /
-  Supabase / Strava integration, CSS output) is plausibly affected.
-  1. `gh pr comment <RENOVATE_PR> --body "<comment>"` with: a one-line
-     verdict, the breaking changes you checked and why each does not affect
-     us (with file references), and the `MARKER` as the last line.
-  2. `gh pr edit <RENOVATE_PR> --add-label agent:approved`
-  3. `gh pr merge <RENOVATE_PR> --auto --squash` (the branch ruleset still
-     enforces all required checks, including Vercel).
+Do the research before deciding — a verdict after a glance is worthless:
+1. `gh pr view <RENOVATE_PR>` for the old → new version(s) and release links.
+2. Read the release notes / changelog for **every** version between old and
+   new (`gh release view` on the upstream repo, or WebFetch the GitHub
+   releases / CHANGELOG.md). Note each breaking change.
+3. `Grep` this codebase for every API, option or import each breaking change
+   touches, and read the call sites.
+
+Verdicts:
+- **SAFE**: every breaking change is either irrelevant to this codebase or
+  already handled, and nothing untested (runtime behaviour, build/bundler
+  behaviour, server/client boundaries, Auth.js / Supabase / Strava
+  integration, CSS output) is plausibly affected. The workflow enables
+  auto-merge (the ruleset still enforces all required checks, incl. Vercel).
 - **NEEDS_CHANGES**: a breaking change affects code that CI does not cover
   (e.g. deprecated API still compiles but behaves differently, a config
-  option that is now ignored, a runtime default that changed). Do not
-  comment and do not label: just return the verdict, and in `summary` list
-  the exact changes needed (files + what to change). A separate fix pass
-  will pick it up.
+  option that is now ignored, a runtime default that changed). A separate
+  fix pass will make the change.
 - **UNSURE**: you cannot find the release notes, the change is too broad to
   verify statically, or it touches deploy/runtime behaviour you can't
-  reason about with confidence.
-  1. `gh pr comment <RENOVATE_PR> --body "<comment>"` with what you checked,
-     what you could not verify, and what a human should test. `MARKER` as
-     the last line.
-  2. `gh pr edit <RENOVATE_PR> --add-label needs-review`
+  reason about with confidence. The workflow adds `needs-review`.
 
-When in doubt between SAFE and UNSURE, choose UNSURE. Never merge on
-NEEDS_CHANGES or UNSURE.
+`summary` is posted verbatim as the PR comment, so write it as GitHub
+markdown for the repo owner:
+- one-line verdict and why;
+- a list of the breaking changes you checked, each with why it does / does
+  not affect us and file references (`src/...:line`);
+- for UNSURE: what you could not verify and what a human should test;
+- for NEEDS_CHANGES: the exact changes needed (files + what to change).
+Do not include the MARKER; the workflow appends it.
+
+When in doubt between SAFE and UNSURE, choose UNSURE.
 
 ## MODE = fix
 
