@@ -173,9 +173,38 @@ jobs:
             --permission-mode default
             --max-turns 15
             --append-system-prompt-file ${{ runner.temp }}/renovate-upgrader.md
-            --allowedTools "Read,Glob,Grep,WebFetch(domain:github.com),WebFetch(domain:raw.githubusercontent.com),WebFetch(domain:www.npmjs.com),Bash(gh pr view:*),Bash(gh pr diff ${{ needs.gate.outputs.pr }}:*),Bash(gh release view:*),Bash(git log:*),Bash(git diff:*),Bash(git show:*),Bash(pnpm why:*),Bash(gh pr comment ${{ needs.gate.outputs.pr }}:*),Bash(gh pr edit ${{ needs.gate.outputs.pr }} --add-label:*),Bash(gh pr merge ${{ needs.gate.outputs.pr }} --auto --squash)"
-            --disallowedTools "Bash(gh * --body-file*),Bash(gh * -F*),Bash(git * --no-index*),Bash(git * --output*)"
+            --allowedTools "Read,Glob,Grep,WebFetch(domain:github.com),WebFetch(domain:raw.githubusercontent.com),WebFetch(domain:www.npmjs.com),Bash(gh pr view:*),Bash(gh pr diff ${{ needs.gate.outputs.pr }}:*),Bash(gh release view:*),Bash(git log:*),Bash(git diff:*),Bash(git show:*),Bash(pnpm why:*)"
+            --disallowedTools "Bash(gh pr comment*),Bash(gh pr edit*),Bash(gh pr merge*),Bash(gh * --body-file*),Bash(gh * -F*),Bash(git * --no-index*),Bash(git * --output*)"
             --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["SAFE","NEEDS_CHANGES","UNSURE"]},"summary":{"type":"string"}},"required":["verdict","summary"]}'
+
+      # Claude only judges in assess mode (read-only tools; --json-schema ends the run
+      # with the structured output). The workflow performs the side effects.
+      - name: Act on assess verdict
+        if: steps.assess.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERDICT: ${{ fromJSON(steps.assess.outputs.structured_output || '{}').verdict }}
+          SUMMARY: ${{ fromJSON(steps.assess.outputs.structured_output || '{}').summary }}
+        run: |
+          set -euo pipefail
+          case "$VERDICT" in
+            SAFE)
+              gh pr comment "$PR" --body "$(printf '**Renovate agent: SAFE, auto-merge enabled**\n\n%s\n\n%s' "$SUMMARY" "$MARKER")"
+              gh pr edit "$PR" --add-label agent:approved
+              # The ruleset still requires lint/typecheck/test/Vercel on an up-to-date branch.
+              gh pr merge "$PR" --auto --squash
+              ;;
+            UNSURE)
+              gh pr comment "$PR" --body "$(printf '**Renovate agent: UNSURE, needs a human**\n\n%s\n\n%s' "$SUMMARY" "$MARKER")"
+              gh pr edit "$PR" --add-label needs-review
+              ;;
+            NEEDS_CHANGES)
+              echo "NEEDS_CHANGES: the fix pass reports on the PR."
+              ;;
+            *)
+              echo "No verdict; the fallback step reports."
+              ;;
+          esac
 
       - name: Decide whether to run the fix pass
         id: plan
@@ -223,6 +252,16 @@ jobs:
             gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$FIX_BRANCH"
           fi
           git switch -c "$FIX_BRANCH"
+
+      - name: Expose node and pnpm on the system PATH
+        # Claude's Bash tool doesn't inherit the PATH entries added by setup-node /
+        # pnpm/action-setup (PR #61: "no pnpm on PATH"), so link them into /usr/local/bin.
+        if: steps.plan.outputs.fix == 'true'
+        run: |
+          set -euo pipefail
+          sudo ln -sf "$(command -v node)" /usr/local/bin/node
+          sudo ln -sf "$(command -v pnpm)" /usr/local/bin/pnpm
+          env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin bash -c 'node --version && pnpm --version'
 
       - name: Install subprocess isolation (bubblewrap)
         # Fix mode runs upgraded dependency code (tests, lint). With bubblewrap present,
