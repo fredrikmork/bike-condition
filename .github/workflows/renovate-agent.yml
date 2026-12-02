@@ -260,7 +260,10 @@ jobs:
         run: |
           set -euo pipefail
           sudo ln -sf "$(command -v node)" /usr/local/bin/node
-          sudo ln -sf "$(command -v pnpm)" /usr/local/bin/pnpm
+          # pnpm resolves its own files relative to the script path, so a symlink breaks
+          # it (MODULE_NOT_FOUND /usr/local/pnpm/bin/pnpm.cjs). Use a wrapper instead.
+          printf '#!/bin/sh\nexec "%s" "$@"\n' "$(command -v pnpm)" | sudo tee /usr/local/bin/pnpm >/dev/null
+          sudo chmod +x /usr/local/bin/pnpm
           env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin bash -c 'node --version && pnpm --version'
 
       - name: Install subprocess isolation (bubblewrap)
