@@ -228,7 +228,7 @@ jobs:
 
       - name: Set up Node
         if: steps.plan.outputs.fix == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           # No `cache: pnpm`: workflow_run jobs run in main's cache scope, so a store
