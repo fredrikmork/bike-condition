@@ -43,6 +43,7 @@
   --color-status-warning: var(--status-warning);
   --color-status-critical: var(--status-critical);
   --color-strava: var(--strava-orange);
+  --color-brand: var(--brand);
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -50,45 +51,56 @@
 }
 
 :root {
-  --background: hsl(0 0% 100%);
-  --foreground: hsl(240 10% 3.9%);
+  --background: hsl(220 23% 97%);
+  --foreground: hsl(224 24% 10%);
   --card: hsl(0 0% 100%);
-  --card-foreground: hsl(240 10% 3.9%);
+  --card-foreground: hsl(224 24% 10%);
   --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(240 10% 3.9%);
-  --primary: hsl(240 5.9% 10%);
+  --popover-foreground: hsl(224 24% 10%);
+  --primary: hsl(224 24% 12%);
   --primary-foreground: hsl(0 0% 98%);
-  --secondary: hsl(240 4.8% 95.9%);
-  --secondary-foreground: hsl(240 5.9% 10%);
-  --muted: hsl(240 4.8% 95.9%);
-  --muted-foreground: hsl(240 3.8% 46.1%);
-  --accent: hsl(240 4.8% 95.9%);
-  --accent-foreground: hsl(240 5.9% 10%);
-  --destructive: hsl(0 84.2% 60.2%);
+  --secondary: hsl(220 16% 94%);
+  --secondary-foreground: hsl(224 24% 12%);
+  --muted: hsl(220 16% 94%);
+  --muted-foreground: hsl(220 9% 44%);
+  --accent: hsl(220 16% 94%);
+  --accent-foreground: hsl(224 24% 12%);
+  --destructive: hsl(0 78% 55%);
   --destructive-foreground: hsl(0 0% 98%);
-  --border: hsl(240 5.9% 90%);
-  --input: hsl(240 5.9% 90%);
-  --ring: hsl(240 5.9% 10%);
-  --radius: 0.5rem;
+  --border: hsl(220 14% 89%);
+  --input: hsl(220 14% 87%);
+  --ring: hsl(18 96% 55%);
+  --radius: 0.75rem;
   --chart-1: hsl(12 76% 61%);
   --chart-2: hsl(173 58% 39%);
   --chart-3: hsl(197 37% 24%);
   --chart-4: hsl(43 74% 66%);
   --chart-5: hsl(27 87% 67%);
 
-  --sidebar-background: hsl(0 0% 98%);
-  --sidebar-foreground: hsl(240 5.3% 26.1%);
-  --sidebar-primary: hsl(240 5.9% 10%);
+  --sidebar-background: hsl(220 20% 98.5%);
+  --sidebar-foreground: hsl(224 14% 28%);
+  --sidebar-primary: hsl(224 24% 12%);
   --sidebar-primary-foreground: hsl(0 0% 98%);
-  --sidebar-accent: hsl(240 4.8% 95.9%);
-  --sidebar-accent-foreground: hsl(240 5.9% 10%);
-  --sidebar-border: hsl(220 13% 91%);
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
+  --sidebar-accent: hsl(220 16% 93%);
+  --sidebar-accent-foreground: hsl(224 24% 12%);
+  --sidebar-border: hsl(220 14% 90%);
+  --sidebar-ring: hsl(18 96% 55%);
 
-  --status-healthy: hsl(142 71% 45%);
-  --status-warning: hsl(38 92% 50%);
-  --status-critical: hsl(0 84% 60%);
+  --status-healthy: hsl(152 62% 42%);
+  --status-warning: hsl(36 96% 50%);
+  --status-critical: hsl(354 80% 56%);
   --strava-orange: hsl(24 98% 49%);
+  --brand: hsl(18 96% 55%);
+
+  /* Bike illustration */
+  --bike-bg: var(--card);
+  --bike-frame-from: hsl(18 96% 55%);
+  --bike-frame-to: hsl(338 86% 56%);
+  --bike-part: hsl(220 9% 52%);
+  --bike-structure: hsl(222 16% 26%);
+  --bike-highlight: hsl(199 89% 52%);
+  --bike-ground: hsl(220 16% 91%);
+  --bike-trainer: hsl(222 12% 36%);
 
   /* Bike metadata chip colors — light mode */
   --chip-frame-from: #4338ca;
@@ -103,44 +115,55 @@
 }
 
 .dark {
-  --background: hsl(240 10% 3.9%);
-  --foreground: hsl(0 0% 98%);
-  --card: hsl(240 10% 7%);
-  --card-foreground: hsl(0 0% 98%);
-  --popover: hsl(240 10% 3.9%);
-  --popover-foreground: hsl(0 0% 98%);
-  --primary: hsl(0 0% 98%);
-  --primary-foreground: hsl(240 5.9% 10%);
-  --secondary: hsl(240 3.7% 15.9%);
-  --secondary-foreground: hsl(0 0% 98%);
-  --muted: hsl(240 3.7% 15.9%);
-  --muted-foreground: hsl(240 5% 64.9%);
-  --accent: hsl(240 3.7% 15.9%);
-  --accent-foreground: hsl(0 0% 98%);
-  --destructive: hsl(0 62.8% 30.6%);
+  --background: hsl(228 14% 5%);
+  --foreground: hsl(220 14% 96%);
+  --card: hsl(228 12% 8%);
+  --card-foreground: hsl(220 14% 96%);
+  --popover: hsl(228 12% 9%);
+  --popover-foreground: hsl(220 14% 96%);
+  --primary: hsl(220 14% 96%);
+  --primary-foreground: hsl(228 14% 8%);
+  --secondary: hsl(228 9% 14%);
+  --secondary-foreground: hsl(220 14% 96%);
+  --muted: hsl(228 9% 13%);
+  --muted-foreground: hsl(220 8% 62%);
+  --accent: hsl(228 9% 14%);
+  --accent-foreground: hsl(220 14% 96%);
+  --destructive: hsl(354 70% 50%);
   --destructive-foreground: hsl(0 0% 98%);
-  --border: hsl(240 3.7% 15.9%);
-  --input: hsl(240 3.7% 15.9%);
-  --ring: hsl(240 4.9% 83.9%);
+  --border: hsl(228 9% 15%);
+  --input: hsl(228 9% 17%);
+  --ring: hsl(18 96% 58%);
   --chart-1: hsl(220 70% 50%);
   --chart-2: hsl(160 60% 45%);
   --chart-3: hsl(30 80% 55%);
   --chart-4: hsl(280 65% 60%);
   --chart-5: hsl(340 75% 55%);
 
-  --sidebar-background: hsl(240 5.9% 10%);
-  --sidebar-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-primary: hsl(224.3 76.3% 48%);
+  --sidebar-background: hsl(228 13% 6.5%);
+  --sidebar-foreground: hsl(220 10% 80%);
+  --sidebar-primary: hsl(18 96% 58%);
   --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(240 3.7% 15.9%);
-  --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-border: hsl(240 3.7% 15.9%);
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
+  --sidebar-accent: hsl(228 9% 13%);
+  --sidebar-accent-foreground: hsl(220 14% 96%);
+  --sidebar-border: hsl(228 9% 13%);
+  --sidebar-ring: hsl(18 96% 58%);
 
-  --status-healthy: hsl(142 71% 45%);
-  --status-warning: hsl(38 92% 50%);
-  --status-critical: hsl(0 62.8% 30.6%);
+  --status-healthy: hsl(150 60% 48%);
+  --status-warning: hsl(38 95% 56%);
+  --status-critical: hsl(354 85% 62%);
   --strava-orange: hsl(24 98% 49%);
+  --brand: hsl(18 96% 58%);
+
+  /* Bike illustration */
+  --bike-bg: var(--card);
+  --bike-frame-from: hsl(18 96% 58%);
+  --bike-frame-to: hsl(338 86% 60%);
+  --bike-part: hsl(220 7% 54%);
+  --bike-structure: hsl(222 7% 34%);
+  --bike-highlight: hsl(199 89% 62%);
+  --bike-ground: hsl(228 9% 14%);
+  --bike-trainer: hsl(222 7% 24%);
 
   /* Bike metadata chip colors — dark mode */
   --chip-frame-from: #667eea;
@@ -169,4 +192,110 @@ body {
 button:not(:disabled),
 [role="button"]:not(:disabled) {
   cursor: pointer;
+}
+
+/* ── Bike illustration ─────────────────────────────────────────────────────
+   SVG-only behaviour shadcn has no primitive for: wear-coloured parts that
+   glow when hovered (from the drawing or from the component list) while the
+   rest of the bike fades back. */
+
+.bike-stage {
+  background-color: var(--bike-bg);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% 42%, color-mix(in oklab, var(--brand) 9%, transparent), transparent 70%),
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--foreground) 9%, transparent) 1px, transparent 0);
+  background-size:
+    100% 100%,
+    18px 18px;
+}
+
+.bike-illustration .bike-static {
+  color: var(--bike-structure);
+  pointer-events: none;
+}
+
+.bike-illustration .bike-dim {
+  transition:
+    opacity 220ms ease,
+    color 220ms ease,
+    filter 220ms ease;
+}
+
+.bike-illustration[data-hovering="true"] .bike-dim {
+  opacity: 0.16;
+}
+
+.bike-illustration .bike-part {
+  cursor: pointer;
+  outline: none;
+}
+
+.bike-illustration[data-hovering="true"] .bike-part[data-active="true"] {
+  opacity: 1;
+  filter: drop-shadow(0 0 2px currentColor)
+    drop-shadow(0 0 9px color-mix(in oklab, currentColor 70%, transparent));
+}
+
+.bike-illustration .bike-hit .bike-hit-fill {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+.bike-illustration .bike-hit .bike-hit-stroke {
+  fill: none;
+  stroke: transparent;
+  pointer-events: stroke;
+}
+
+/* Cable runs hidden inside the frame show as an x-ray line while highlighted */
+.bike-illustration .bike-internal {
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.bike-illustration .bike-part[data-active="true"] .bike-internal {
+  opacity: 0.85;
+}
+
+.bike-illustration .bike-part[data-active="true"] .bike-flow {
+  animation: bike-chain-flow 0.45s linear infinite;
+}
+
+@keyframes bike-chain-flow {
+  to {
+    stroke-dashoffset: -8.4;
+  }
+}
+
+.bike-illustration .bike-pin {
+  transition: opacity 200ms ease;
+}
+
+.bike-illustration .bike-pin-muted {
+  opacity: 0;
+}
+
+.bike-illustration .bike-pin-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bike-pin-pulse 1.9s ease-out infinite;
+}
+
+@keyframes bike-pin-pulse {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bike-illustration .bike-pin-pulse,
+  .bike-illustration .bike-flow {
+    animation: none !important;
+  }
 }

@@ -87,9 +87,9 @@ export function ShareBikeDialog({ bikeId, bikeName, onTransferClick }: ShareBike
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
-            className="h-7 w-7"
+            className="size-9"
             aria-label="Share bike summary"
             onClick={() => setOpen(true)}
           >

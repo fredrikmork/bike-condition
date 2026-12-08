@@ -7,25 +7,27 @@ interface StatusIndicatorProps {
   isOverdue: boolean;
 }
 
-const gradients: Record<string, string> = {
-  warning: "linear-gradient(135deg, #fbbf24, #f97316)",
-  critical: "linear-gradient(135deg, #f87171, #dc2626)",
-};
-
+/** Soft pill with a status dot — quiet for healthy parts, so nothing is shown. */
 export function StatusIndicator({ status, isOverdue }: StatusIndicatorProps) {
   if (status === "healthy") return null;
 
   return (
-    <span className="inline-flex rounded-md p-px" style={{ background: gradients[status] }}>
-      <Badge
+    <Badge
+      variant="outline"
+      className={cn(
+        "h-5 gap-1.5 rounded-full px-2 text-[11px] font-medium",
+        status === "warning" && "border-status-warning/30 bg-status-warning/10 text-status-warning",
+        status === "critical" &&
+          "border-status-critical/30 bg-status-critical/10 text-status-critical"
+      )}
+    >
+      <span
         className={cn(
-          "text-xs font-medium border-0 rounded-[5px] hover:bg-card",
-          status === "warning" && "bg-card text-status-warning",
-          status === "critical" && "bg-card text-status-critical dark:text-red-400"
+          "size-1.5 rounded-full",
+          status === "warning" ? "bg-status-warning" : "bg-status-critical animate-pulse"
         )}
-      >
-        {isOverdue ? "Overdue" : "Due soon"}
-      </Badge>
-    </span>
+      />
+      {isOverdue ? "Overdue" : "Due soon"}
+    </Badge>
   );
 }

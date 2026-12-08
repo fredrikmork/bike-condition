@@ -19,6 +19,12 @@ interface BikeStore {
   setBikes: (bikes: BikeOption[]) => void;
   partsBankOpen: boolean;
   setPartsBankOpen: (open: boolean) => void;
+  /**
+   * Illustration part keys under the pointer — set from the bike drawing and
+   * from the component rows alike, so either side lights up the other.
+   */
+  hoveredParts: string[];
+  setHoveredParts: (parts: string[]) => void;
 }
 
 export const useBikeStore = create<BikeStore>((set) => ({
@@ -30,4 +36,6 @@ export const useBikeStore = create<BikeStore>((set) => ({
   setBikes: (bikes) => set({ bikes }),
   partsBankOpen: false,
   setPartsBankOpen: (partsBankOpen) => set({ partsBankOpen }),
+  hoveredParts: [],
+  setHoveredParts: (hoveredParts) => set({ hoveredParts }),
 }));

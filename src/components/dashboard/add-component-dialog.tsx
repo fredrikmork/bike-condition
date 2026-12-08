@@ -117,8 +117,9 @@ export function AddComponentDialog({ bike }: AddComponentDialogProps) {
       <Tooltip>
         <TooltipTrigger asChild>
           <DialogTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Add component">
-              <Plus className="h-4 w-4" />
+            <Button size="sm" className="h-9 gap-1.5" aria-label="Add component">
+              <Plus className="size-4" />
+              <span className="hidden sm:inline">Add part</span>
             </Button>
           </DialogTrigger>
         </TooltipTrigger>

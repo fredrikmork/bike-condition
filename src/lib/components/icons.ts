@@ -39,7 +39,6 @@ import {
   CassetteIcon,
   ChainIcon,
   ChainringIcon,
-  CleatIcon,
   DrivetrainIcon,
   InnerTubeIcon,
   PulleyWheelsIcon,
@@ -80,7 +79,6 @@ const ICON_MAP: Record<string, AnyIcon> = {
   brake_cables: CableIcon,
   // Contact points
   bar_tape: BarTapeIcon,
-  cleats: CleatIcon,
   // Legacy
   brake_rotors: BrakeRotorIcon,
   cables: CableIcon,

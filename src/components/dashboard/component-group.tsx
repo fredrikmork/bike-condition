@@ -1,14 +1,15 @@
 "use client";
 
-import { Bike as BikeIcon, ChevronDown, Pencil, RotateCw } from "lucide-react";
-import { useEffect, useOptimistic, useState, useTransition } from "react";
+import { Pencil, RotateCw, Sun } from "lucide-react";
+import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { updateComponentAction } from "@/app/actions/components";
-import { DrivetrainIcon, SpokedWheelIcon } from "@/components/icons/component-icons";
+import { DrivetrainIcon, FrameIcon, SpokedWheelIcon } from "@/components/icons/component-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { partKeysForType } from "@/lib/bikes/visual";
 import type { ComponentGroupDef } from "@/lib/components/groups";
 import { TRAINER_PAUSE_TYPES } from "@/lib/components/groups";
 import type { AnyIcon } from "@/lib/components/icons";
@@ -47,11 +48,9 @@ export function ComponentGroup({
   bikeIcon = null,
   readOnly = false,
 }: ComponentGroupProps) {
-  // The drivetrain is the group people check most often, so it starts open.
-  const [expanded, setExpanded] = useState(group.id === "drivetrain");
   const [batchOpen, setBatchOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const { focusedComponentId } = useBikeStore();
+  const { setHoveredParts } = useBikeStore();
   const [, startTransition] = useTransition();
 
   const [optimisticContainer, applyContainerUpdate] = useOptimistic(
@@ -59,12 +58,6 @@ export function ComponentGroup({
     (state: Component | null, update: Partial<Component>) =>
       state ? { ...state, ...update } : state
   );
-
-  useEffect(() => {
-    if (components.some((c) => c.id === focusedComponentId)) {
-      setExpanded(true);
-    }
-  }, [focusedComponentId, components]);
 
   if (components.length === 0) return null;
 
@@ -83,11 +76,11 @@ export function ComponentGroup({
     group.id === "drivetrain"
       ? DrivetrainIcon
       : group.id === "frame"
-        ? (bikeIcon ?? BikeIcon)
+        ? (bikeIcon ?? FrameIcon)
         : SpokedWheelIcon;
 
   // Only badge the whole group when every part in it skips indoor km. The Frame
-  // group mixes pads and cables (which do) with cleats and custom parts (which
+  // group mixes pads and cables (which do) with custom parts (which
   // don't), so there it falls to the individual cards.
   const allOutdoorOnly = components.every((c) => TRAINER_PAUSE_TYPES.has(c.type));
 
@@ -141,106 +134,111 @@ export function ComponentGroup({
     });
   }
 
+  const attention = wears.filter((w) => w.status !== "healthy").length;
+
   return (
     <>
-      <Card>
-        <CardContent className="p-0">
-          {/* Summary row — always visible */}
-          <div className="flex items-center gap-1 px-4 py-3">
-            <button
-              type="button"
-              className="flex flex-1 items-center gap-3 min-w-0 text-left"
-              onClick={() => setExpanded((v) => !v)}
-              aria-expanded={expanded}
-            >
-              <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <Card className="overflow-hidden">
+        {/* Section header — hovering it lights up the whole assembly on the bike */}
+        <div
+          className="flex items-center gap-3 border-b bg-muted/30 px-4 py-3"
+          onPointerEnter={() =>
+            setHoveredParts(
+              group.containerType
+                ? partKeysForType(group.containerType)
+                : components.flatMap((c) => partKeysForType(c.type))
+            )
+          }
+          onPointerLeave={() => setHoveredParts([])}
+        >
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background text-foreground shadow-xs ring-1 ring-border">
+            <Icon className="size-6" />
+          </div>
 
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-medium">{group.label}</span>
-                  <Badge variant="secondary" className="text-[10px]">
-                    {components.length}
-                  </Badge>
-                  <StatusIndicator status={worstStatus} isOverdue={worstIsOverdue} />
-                  {hasVirtualRides && allOutdoorOnly && (
-                    <Badge
-                      variant="outline"
-                      className="text-[10px] font-normal text-muted-foreground"
-                    >
-                      Outdoor km only
-                    </Badge>
-                  )}
-                </div>
-                <p
-                  className={cn(
-                    "text-xs mt-0.5 truncate",
-                    description ? "text-muted-foreground" : "text-muted-foreground/50"
-                  )}
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-semibold tracking-tight">{group.label}</h3>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {components.length} part{components.length !== 1 ? "s" : ""}
+              </span>
+              <StatusIndicator status={worstStatus} isOverdue={worstIsOverdue} />
+              {hasVirtualRides && allOutdoorOnly && (
+                <Badge
+                  variant="outline"
+                  className="h-5 gap-1 text-[10px] font-normal text-muted-foreground"
                 >
-                  {description ?? (canEditContainer ? "Add brand and model" : "No details added")}
-                </p>
-              </div>
+                  <Sun className="size-3" />
+                  Outdoor only
+                </Badge>
+              )}
+            </div>
+            <p
+              className={cn(
+                "mt-0.5 truncate text-xs",
+                description ? "text-muted-foreground" : "text-muted-foreground/50"
+              )}
+            >
+              {description ??
+                (attention > 0
+                  ? `${attention} part${attention !== 1 ? "s" : ""} need${attention === 1 ? "s" : ""} attention`
+                  : canEditContainer
+                    ? "Add brand and model"
+                    : "All parts in good shape")}
+            </p>
+          </div>
 
-              <ChevronDown
-                className={cn(
-                  "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
-                  expanded && "rotate-180"
-                )}
-              />
-            </button>
-
+          <div className="flex shrink-0 items-center gap-0.5">
+            {group.canBatchReplace && !readOnly && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-8 text-muted-foreground"
+                    aria-label={`Replace whole ${group.label.toLowerCase()}`}
+                    onClick={() => setBatchOpen(true)}
+                  >
+                    <RotateCw className="size-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">Replace whole wheel</TooltipContent>
+              </Tooltip>
+            )}
             {canEditContainer && (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 shrink-0"
+                    className="size-8 text-muted-foreground"
                     aria-label={`Edit ${group.label}`}
                     onClick={() => setEditOpen(true)}
                   >
-                    <Pencil className="h-3.5 w-3.5" />
+                    <Pencil className="size-4" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="left">
+                <TooltipContent side="bottom">
                   Record this {group.label.toLowerCase()} — brand, model, notes
                 </TooltipContent>
               </Tooltip>
             )}
           </div>
+        </div>
 
-          {/* Expanded contents */}
-          {expanded && (
-            <div className="px-4 pb-4 border-t pt-3 space-y-3">
-              {group.canBatchReplace && !readOnly && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 text-xs text-muted-foreground hover:text-foreground -ml-1"
-                  onClick={() => setBatchOpen(true)}
-                >
-                  <RotateCw className="h-3 w-3 mr-1.5" />
-                  Replace whole wheel
-                </Button>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {components.map((component) => (
-                  <ComponentCard
-                    key={component.id}
-                    component={component}
-                    hasHistory={typesWithHistory.has(component.type)}
-                    lastSync={lastSync}
-                    displayName={shortName(component.name)}
-                    outdoorOnly={
-                      hasVirtualRides && !allOutdoorOnly && TRAINER_PAUSE_TYPES.has(component.type)
-                    }
-                    readOnly={readOnly}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
+        <CardContent className="space-y-0.5 p-1.5">
+          {components.map((component) => (
+            <ComponentCard
+              key={component.id}
+              component={component}
+              hasHistory={typesWithHistory.has(component.type)}
+              lastSync={lastSync}
+              displayName={shortName(component.name)}
+              outdoorOnly={
+                hasVirtualRides && !allOutdoorOnly && TRAINER_PAUSE_TYPES.has(component.type)
+              }
+              readOnly={readOnly}
+            />
+          ))}
         </CardContent>
       </Card>
 

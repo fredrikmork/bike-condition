@@ -4,13 +4,14 @@ import { format } from "date-fns";
 import {
   ArrowLeftRight,
   BellOff,
-  ChevronDown,
   History,
   MoreHorizontal,
   PackageOpen,
   Pencil,
   RefreshCw,
   RotateCw,
+  StickyNote,
+  Sun,
   Trash2,
 } from "lucide-react";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
@@ -35,7 +36,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -48,6 +48,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { isTypeHovered, partKeysForType } from "@/lib/bikes/visual";
 import { getComponentIcon } from "@/lib/components/icons";
 import { useBikeStore } from "@/lib/stores/bike-store";
 import type { Component, LubeType } from "@/lib/supabase/types";
@@ -56,7 +57,6 @@ import { calculateComponentWear, formatDistance, LUBE_LABELS } from "@/lib/wear/
 import { ComponentHistorySheet } from "./component-history-sheet";
 import { EditComponentDialog, type UpdateComponentData } from "./edit-component-dialog";
 import { ReplaceDialog } from "./replace-dialog";
-import { StatusIndicator } from "./status-indicator";
 
 interface ComponentCardProps {
   component: Component;
@@ -78,8 +78,10 @@ export function ComponentCard({
   outdoorOnly = false,
   readOnly = false,
 }: ComponentCardProps) {
-  const { focusedComponentId, setFocusedComponentId, bikes } = useBikeStore();
+  const { focusedComponentId, setFocusedComponentId, bikes, hoveredParts, setHoveredParts } =
+    useBikeStore();
   const focused = focusedComponentId === component.id;
+  const hovered = isTypeHovered(component.type, hoveredParts);
   const otherBikes = bikes.filter((b) => b.id !== component.bike_id);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -90,10 +92,6 @@ export function ComponentCard({
     (state: Component, update: Partial<Component>) => ({ ...state, ...update })
   );
 
-  const [expanded, setExpanded] = useState(false);
-  const [notesExpanded, setNotesExpanded] = useState(false);
-  const [notesOverflows, setNotesOverflows] = useState(false);
-  const notesRef = useRef<HTMLParagraphElement>(null);
   const [replaceOpen, setReplaceOpen] = useState(false);
 
   useEffect(() => {
@@ -102,13 +100,6 @@ export function ComponentCard({
     const timer = setTimeout(() => setFocusedComponentId(null), 3000);
     return () => clearTimeout(timer);
   }, [focused, setFocusedComponentId]);
-
-  // Detect whether notes text overflows 2 lines (must run in collapsed state).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: notes content drives DOM overflow re-measurement
-  useEffect(() => {
-    if (notesExpanded || !notesRef.current) return;
-    setNotesOverflows(notesRef.current.scrollHeight > notesRef.current.clientHeight);
-  }, [component.notes, notesExpanded]);
 
   const [editOpen, setEditOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -250,326 +241,258 @@ export function ComponentCard({
   const needsSync =
     lastSync && !readOnly ? new Date(optimisticComponent.installed_at) > new Date(lastSync) : false;
 
-  const indicatorColor =
-    wear.status === "critical"
-      ? "bg-status-critical"
-      : wear.status === "warning"
-        ? "bg-status-warning"
-        : "bg-status-healthy";
-
-  // Brand/model/spec → shown on card face
-  const hasFaceInfo = !!(
-    optimisticComponent.brand ||
-    optimisticComponent.model ||
-    optimisticComponent.spec
-  );
-
-  // Lube type → lives behind expand toggle at the bottom
-  const canExpand = !!optimisticComponent.lube_type;
-
-  // All metadata null → show ghost CTA (never on a retired bike — nothing to edit)
+  const identity = [optimisticComponent.brand, optimisticComponent.model].filter(Boolean).join(" ");
+  const lube = optimisticComponent.lube_type
+    ? LUBE_LABELS[optimisticComponent.lube_type as LubeType]
+    : null;
   const isUnedited =
-    !readOnly && !hasFaceInfo && !optimisticComponent.lube_type && !optimisticComponent.notes;
+    !readOnly && !identity && !optimisticComponent.spec && !lube && !optimisticComponent.notes;
 
-  const focusRingClass = focused
-    ? wear.status === "critical"
-      ? "ring-2 ring-status-critical ring-offset-2 ring-offset-background"
-      : wear.status === "warning"
-        ? "ring-2 ring-status-warning ring-offset-2 ring-offset-background"
-        : "ring-2 ring-primary ring-offset-2 ring-offset-background"
-    : "";
+  const highlighted = focused || hovered;
 
   return (
     <>
-      <Card ref={cardRef} className={cn("transition-shadow duration-300", focusRingClass)}>
-        <CardContent className="p-4">
-          {/* Header row */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <TypeIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <h4 className="text-sm font-medium truncate">
-                {/* A nickname wins over the group's shortened label — it is the
-                    whole point of naming a part you rotate between bikes. */}
-                {optimisticComponent.nickname ?? displayName ?? optimisticComponent.name}
-              </h4>
-              {isCustom && (
-                <Badge variant="secondary" className="text-[10px] shrink-0">
-                  Custom
-                </Badge>
-              )}
-              {outdoorOnly && (
-                <Badge
-                  variant="outline"
-                  className="text-[10px] font-normal text-muted-foreground shrink-0"
-                >
-                  Outdoor km only
-                </Badge>
-              )}
-            </div>
-            <div className="flex items-center gap-1 shrink-0">
-              <StatusIndicator status={wear.status} isOverdue={wear.isOverdue} />
-              {readOnly ? (
-                hasHistory && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6"
-                        aria-label="View history"
-                        onClick={() => setHistoryOpen(true)}
-                      >
-                        <History className="h-3.5 w-3.5" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="left">See past replacements</TooltipContent>
-                  </Tooltip>
-                )
-              ) : (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-6 w-6"
-                      aria-label="Component actions"
-                    >
-                      <MoreHorizontal className="h-3.5 w-3.5" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <DropdownMenuItem onClick={() => setEditOpen(true)}>
-                          <Pencil className="mr-2 h-3.5 w-3.5" />
-                          Edit
-                        </DropdownMenuItem>
-                      </TooltipTrigger>
-                      <TooltipContent side="right">Update brand, model and notes</TooltipContent>
-                    </Tooltip>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <DropdownMenuItem onClick={() => setReplaceOpen(true)}>
-                          <RotateCw className="mr-2 h-3.5 w-3.5" />
-                          Replace
-                        </DropdownMenuItem>
-                      </TooltipTrigger>
-                      <TooltipContent side="right">Log a replacement and reset wear</TooltipContent>
-                    </Tooltip>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <DropdownMenuItem onClick={handleMute}>
-                          <BellOff className="mr-2 h-3.5 w-3.5" />
-                          Mute
-                        </DropdownMenuItem>
-                      </TooltipTrigger>
-                      <TooltipContent side="right">
-                        Hide wear alerts for this component
-                      </TooltipContent>
-                    </Tooltip>
-                    {hasHistory && (
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <DropdownMenuItem onClick={() => setHistoryOpen(true)}>
-                            <History className="mr-2 h-3.5 w-3.5" />
-                            View history
-                          </DropdownMenuItem>
-                        </TooltipTrigger>
-                        <TooltipContent side="right">See past replacements</TooltipContent>
-                      </Tooltip>
-                    )}
-
-                    <DropdownMenuSeparator />
-                    {otherBikes.length > 0 && (
-                      <DropdownMenuSub>
-                        <DropdownMenuSubTrigger>
-                          <ArrowLeftRight className="mr-2 h-3.5 w-3.5" />
-                          Move to bike
-                        </DropdownMenuSubTrigger>
-                        <DropdownMenuSubContent>
-                          {otherBikes.map((b) => (
-                            <DropdownMenuItem key={b.id} onClick={() => handleMount(b.id, b.name)}>
-                              {b.name}
-                            </DropdownMenuItem>
-                          ))}
-                        </DropdownMenuSubContent>
-                      </DropdownMenuSub>
-                    )}
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <DropdownMenuItem onClick={handleUnmount}>
-                          <PackageOpen className="mr-2 h-3.5 w-3.5" />
-                          Remove to bank
-                        </DropdownMenuItem>
-                      </TooltipTrigger>
-                      <TooltipContent side="right">
-                        Take it off without retiring it — the wear follows the part
-                      </TooltipContent>
-                    </Tooltip>
-
-                    <DropdownMenuSeparator />
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <DropdownMenuItem
-                          className="text-destructive focus:text-destructive"
-                          onClick={() => setDeleteDialogOpen(true)}
-                        >
-                          <Trash2 className="mr-2 h-3.5 w-3.5" />
-                          Delete
-                        </DropdownMenuItem>
-                      </TooltipTrigger>
-                      <TooltipContent side="right">
-                        Remove this component from tracking
-                      </TooltipContent>
-                    </Tooltip>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-            </div>
-          </div>
-
-          {/* Subtitle: brand/model text + spec chip, or unedited ghost CTA */}
-          {(hasFaceInfo || isUnedited) && (
-            <div className="flex items-center gap-1.5 min-w-0 mt-0.5 mb-3">
-              {(optimisticComponent.brand || optimisticComponent.model) && (
-                <span className="text-xs text-muted-foreground truncate">
-                  {[optimisticComponent.brand, optimisticComponent.model].filter(Boolean).join(" ")}
-                </span>
-              )}
-              {optimisticComponent.spec && (
-                <Badge variant="outline" className="text-[10px] font-normal shrink-0">
-                  {optimisticComponent.spec}
-                </Badge>
-              )}
-              {isUnedited && (
-                <button
-                  onClick={() => setEditOpen(true)}
-                  className="flex cursor-pointer items-center gap-1 text-[10px] text-muted-foreground/50 hover:text-muted-foreground transition-colors"
-                  aria-label="Add component details"
-                >
-                  <Pencil className="h-3 w-3" />
-                  Add details
-                </button>
-              )}
-            </div>
+      <div
+        ref={cardRef}
+        data-status={wear.status}
+        onPointerEnter={() => setHoveredParts(partKeysForType(component.type))}
+        onPointerLeave={() => setHoveredParts([])}
+        className={cn(
+          "group/row relative flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-200",
+          highlighted ? "bg-accent" : "hover:bg-accent/60",
+          focused && "ring-2 ring-ring/60"
+        )}
+      >
+        {/* Part icon, tinted by wear */}
+        <div
+          className={cn(
+            "flex size-11 shrink-0 items-center justify-center rounded-xl border transition-colors",
+            wear.status === "critical"
+              ? "border-status-critical/30 bg-status-critical/10 text-status-critical"
+              : wear.status === "warning"
+                ? "border-status-warning/30 bg-status-warning/10 text-status-warning"
+                : highlighted
+                  ? "border-status-healthy/30 bg-status-healthy/10 text-status-healthy"
+                  : "border-border bg-muted/60 text-foreground/80"
           )}
+        >
+          <TypeIcon className="size-6" />
+        </div>
 
-          {/* Notes — always visible above progress bar */}
-          {optimisticComponent.notes && (
-            <div className="mt-2 mb-3">
-              <p
-                ref={notesRef}
-                className={cn(
-                  "text-xs text-muted-foreground leading-relaxed",
-                  !notesExpanded && "line-clamp-2"
-                )}
-              >
-                {optimisticComponent.notes}
-              </p>
-              {notesOverflows && (
-                <button
-                  type="button"
-                  onClick={() => setNotesExpanded((v) => !v)}
-                  className="mt-0.5 text-[10px] text-muted-foreground/50 hover:text-muted-foreground transition-colors cursor-pointer"
-                >
-                  {notesExpanded ? "Show less" : "Show more"}
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* Wear bar */}
-          <Progress
-            value={cappedPercentage}
-            className={cn(
-              "h-2 mb-3",
-              !hasFaceInfo && !isUnedited && !optimisticComponent.notes && "mt-3"
+        {/* Name, identity, wear bar */}
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <h4 className="truncate text-sm font-medium leading-5">
+              {/* A nickname wins over the group's shortened label — it is the
+                  whole point of naming a part you rotate between bikes. */}
+              {optimisticComponent.nickname ?? displayName ?? optimisticComponent.name}
+            </h4>
+            {isCustom && (
+              <Badge variant="secondary" className="h-4 shrink-0 px-1.5 text-[10px]">
+                Custom
+              </Badge>
             )}
-            indicatorClassName={indicatorColor}
-          />
-
-          {/* Install date */}
-          <div className="mb-2">
-            <Badge variant="outline" className="text-[10px] font-normal text-muted-foreground">
-              {installedLabel}: {installedDate}
-            </Badge>
-          </div>
-
-          {/* Distance row + expand toggle */}
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: keyboard + role="button" provide a11y semantics */}
-          {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-expanded is valid for role="button" */}
-          <div
-            className={cn(
-              "flex items-center justify-between text-xs text-muted-foreground",
-              canExpand && "cursor-pointer select-none"
-            )}
-            role={canExpand ? "button" : undefined}
-            aria-expanded={canExpand ? expanded : undefined}
-            aria-label={canExpand ? (expanded ? "Collapse details" : "Expand details") : undefined}
-            tabIndex={canExpand ? 0 : undefined}
-            onClick={canExpand ? () => setExpanded((v) => !v) : undefined}
-            onKeyDown={
-              canExpand
-                ? (e) => {
-                    if (e.key === "Enter" || e.key === " ") setExpanded((v) => !v);
-                  }
-                : undefined
-            }
-          >
-            {outdoorOnly ? (
+            {outdoorOnly && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span className="cursor-default">
-                    {formatDistance(optimisticComponent.current_distance ?? 0)} /{" "}
-                    {formatDistance(optimisticComponent.recommended_distance)}
+                  <span className="inline-flex shrink-0 text-muted-foreground">
+                    <Sun className="size-3.5" aria-label="Outdoor km only" />
                   </span>
                 </TooltipTrigger>
                 <TooltipContent side="top">
-                  <p>Virtual rides not counted for this component</p>
+                  Virtual rides are not counted for this part
                 </TooltipContent>
               </Tooltip>
-            ) : (
-              <span>
-                {formatDistance(optimisticComponent.current_distance ?? 0)} /{" "}
-                {formatDistance(optimisticComponent.recommended_distance)}
-              </span>
             )}
-            <div className="flex items-center gap-2">
-              <span>
+          </div>
+
+          <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            {identity && <span className="truncate">{identity}</span>}
+            {optimisticComponent.spec && (
+              <Badge variant="outline" className="h-4 shrink-0 px-1.5 text-[10px] font-normal">
+                {optimisticComponent.spec}
+              </Badge>
+            )}
+            {lube && (
+              <Badge variant="secondary" className="h-4 shrink-0 px-1.5 text-[10px] font-normal">
+                {lube}
+              </Badge>
+            )}
+            {optimisticComponent.notes && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex min-w-0 items-center gap-1 truncate">
+                    <StickyNote className="size-3 shrink-0" />
+                    <span className="truncate">{optimisticComponent.notes}</span>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-72 whitespace-pre-wrap">
+                  {optimisticComponent.notes}
+                </TooltipContent>
+              </Tooltip>
+            )}
+            {isUnedited && (
+              <button
+                type="button"
+                onClick={() => setEditOpen(true)}
+                className="flex items-center gap-1 text-muted-foreground/60 transition-colors hover:text-foreground"
+                aria-label="Add component details"
+              >
+                <Pencil className="size-3" />
+                Add details
+              </button>
+            )}
+            {!identity &&
+              !optimisticComponent.spec &&
+              !lube &&
+              !optimisticComponent.notes &&
+              !isUnedited && (
+                <span className="truncate">
+                  {installedLabel} {installedDate}
+                </span>
+              )}
+          </div>
+
+          <Progress
+            value={cappedPercentage}
+            className="mt-2 h-1.5 bg-muted"
+            indicatorClassName={cn(
+              "transition-all",
+              wear.status === "critical"
+                ? "bg-status-critical"
+                : wear.status === "warning"
+                  ? "bg-status-warning"
+                  : "bg-status-healthy"
+            )}
+          />
+        </div>
+
+        {/* Numbers */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="w-[5.5rem] shrink-0 cursor-default text-right">
+              <div
+                className={cn(
+                  "text-sm font-semibold tabular-nums leading-5",
+                  wear.status === "critical" && "text-status-critical",
+                  wear.status === "warning" && "text-status-warning"
+                )}
+              >
+                {Math.round(wear.percentage)}%
+              </div>
+              <div className="truncate text-[11px] text-muted-foreground tabular-nums">
                 {needsSync ? (
-                  <span className="flex items-center gap-1 text-muted-foreground/70">
-                    <RefreshCw aria-hidden="true" className="h-3 w-3" />
-                    Sync to update
+                  <span className="inline-flex items-center gap-1">
+                    <RefreshCw aria-hidden="true" className="size-3" />
+                    Sync
                   </span>
                 ) : wear.isOverdue ? (
                   "Replace now"
                 ) : (
                   `${formatDistance(wear.remainingDistance)} left`
                 )}
-              </span>
-              {canExpand && (
-                <span aria-hidden="true" className="flex items-center text-muted-foreground/60">
-                  <ChevronDown
-                    className={cn(
-                      "h-3.5 w-3.5 transition-transform duration-200",
-                      expanded && "rotate-180"
-                    )}
-                  />
-                </span>
-              )}
+              </div>
             </div>
-          </div>
+          </TooltipTrigger>
+          <TooltipContent side="left">
+            <p className="tabular-nums">
+              {formatDistance(optimisticComponent.current_distance ?? 0)} of{" "}
+              {formatDistance(optimisticComponent.recommended_distance)}
+            </p>
+            <p className="text-muted-foreground">
+              {installedLabel} {installedDate}
+            </p>
+            {needsSync && <p className="text-muted-foreground">Sync to update distance</p>}
+            {outdoorOnly && <p className="text-muted-foreground">Outdoor km only</p>}
+          </TooltipContent>
+        </Tooltip>
 
-          {/* Expanded metadata: lube type */}
-          {canExpand && expanded && (
-            <div className="mt-3 pt-3 border-t">
-              <Badge variant="secondary" className="text-[10px]">
-                {LUBE_LABELS[optimisticComponent.lube_type as LubeType]}
-              </Badge>
-            </div>
+        {/* Actions */}
+        <div className="shrink-0">
+          {readOnly ? (
+            hasHistory && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-8"
+                    aria-label="View history"
+                    onClick={() => setHistoryOpen(true)}
+                  >
+                    <History className="size-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="left">See past replacements</TooltipContent>
+              </Tooltip>
+            )
+          ) : (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-8 text-muted-foreground opacity-70 transition-opacity group-hover/row:opacity-100 data-[state=open]:opacity-100"
+                  aria-label="Component actions"
+                >
+                  <MoreHorizontal className="size-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuItem onClick={() => setReplaceOpen(true)}>
+                  <RotateCw className="mr-2 size-3.5" />
+                  Replace
+                  <span className="ml-auto text-[10px] text-muted-foreground">reset wear</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setEditOpen(true)}>
+                  <Pencil className="mr-2 size-3.5" />
+                  Edit details
+                </DropdownMenuItem>
+                {hasHistory && (
+                  <DropdownMenuItem onClick={() => setHistoryOpen(true)}>
+                    <History className="mr-2 size-3.5" />
+                    View history
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem onClick={handleMute}>
+                  <BellOff className="mr-2 size-3.5" />
+                  Mute alerts
+                </DropdownMenuItem>
+
+                <DropdownMenuSeparator />
+                {otherBikes.length > 0 && (
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                      <ArrowLeftRight className="mr-2 size-3.5" />
+                      Move to bike
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent>
+                      {otherBikes.map((b) => (
+                        <DropdownMenuItem key={b.id} onClick={() => handleMount(b.id, b.name)}>
+                          {b.name}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
+                )}
+                <DropdownMenuItem onClick={handleUnmount}>
+                  <PackageOpen className="mr-2 size-3.5" />
+                  Remove to parts bank
+                </DropdownMenuItem>
+
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  className="text-destructive focus:text-destructive"
+                  onClick={() => setDeleteDialogOpen(true)}
+                >
+                  <Trash2 className="mr-2 size-3.5" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Dialogs — rendered outside the DropdownMenu tree */}
       {!readOnly && (
