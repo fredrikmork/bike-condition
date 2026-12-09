@@ -26,6 +26,17 @@ All notable changes for this project in this file.
 ### Icons
 - Redrawn component icons: chain plates and rollers, toothed cassette stack, chainring on spider with crank, threaded BB cup, derailleur cage with jockey wheels, treaded tyre, tube with valve, pads on backing plates, vented rotor, cable with ferrule, three-bolt cleat, taped drop bar, plus a new frame icon for the Frame & cockpit group.
 
+## 2026-12-02: Automated dependency updates (CI + Renovate automerge + AI agent)
+
+- **CI** (`.github/workflows/ci.yml`): `lint`, `typecheck`, `test` jobs on every PR and push to main. `next build` stays on Vercel.
+- **Ruleset on main**: PR required; checks `lint`, `typecheck`, `test`, `Vercel` must pass on an up-to-date branch. Owner has bypass.
+- **Renovate** (`renovate.json`): minor/patch/pin/digest automerge via GitHub native auto-merge (squash); majors and 0.x minors get the `major` label and are never automerged by Renovate; 3-day `minimumReleaseAge` (strict); rebase when behind main.
+- **Renovate agent** (`.github/workflows/renovate-agent.yml` + `.claude/agents/renovate-upgrader.md`): runs after CI on `renovate/*` PRs, only when needed (green minor/patch never invoke Claude).
+  - Major + green CI → assess release notes vs. our usage: SAFE enables auto-merge, UNSURE labels `needs-review`, NEEDS_CHANGES falls through to fix.
+  - Red CI → opens a `fix(deps): …` PR against main with the code change; always human-merged. Pushed with GITHUB_TOKEN so untrusted dependency code can't trigger CI and auto-merge itself — start CI on it with "Update branch".
+  - Hardened per security audit: Claude's tools allow-listed, reads confined to the workspace, protected-path guard, per-SHA idempotency marker, instructions loaded from main.
+- **Claude Code review** skips bot/Renovate/draft PRs; `@claude` only responds to the repo owner.
+
 ## 2026-07-27: Config switching left zombie components with full distance (Trello #8)
 
 ### Bug

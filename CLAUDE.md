@@ -70,6 +70,14 @@ pnpm run typecheck # tsc --noEmit
 
 A Husky `pre-commit` hook runs `lint-staged` (Biome on staged files) and `pnpm typecheck` on every commit. See README for details.
 
+### CI & dependency automation
+
+- `main` is protected by a ruleset: changes go via PR, and the `lint`, `typecheck`, `test` (GitHub Actions `CI`) and `Vercel` checks must pass on an up-to-date branch.
+- Renovate automerges minor/patch. Majors (label `major`) are assessed by `.github/workflows/renovate-agent.yml`, which either enables auto-merge, labels `needs-review`, or opens a `fix(deps): …` PR for a human to merge. Agent instructions: `.claude/agents/renovate-upgrader.md`.
+- No automatic re-assessment after approval. To get a fresh assessment on demand, the owner comments on the PR: `@claude vurder denne Renovate-PR-en på nytt etter .claude/agents/renovate-upgrader.md (MODE=assess)`. `claude.yml` is read-only, so it only answers with an assessment; to stop a merge, disable auto-merge on the PR.
+- `next-auth` (beta) always goes to the agent; Node.js majors get `needs-review` and are left to a human.
+- Keep the CI workflow name `CI` and job ids `lint`/`typecheck`/`test` — the ruleset and the agent depend on them.
+
 ## Tech Stack
 
 - Node.js 24 (pinned in `engines.node` + `.nvmrc`; `engine-strict=true` in `.npmrc`)
