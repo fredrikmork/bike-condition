@@ -13,6 +13,7 @@ import {
   angleOf,
   arcPath,
   type BikeGeometry,
+  chainLoopPath,
   drivetrainPoints,
   getGeometry,
   lerp,
@@ -600,21 +601,16 @@ export function BikeIllustration({
   const rearWheel = wheelAt("rear");
   const frontWheel = wheelAt("front");
 
-  // Chain: a closed loop — over the cassette, round its back, through both
-  // jockey wheels, back to the ring and round the front of the ring's teeth
-  const chainPath = [
-    `M ${xy({ x: bb.x, y: bb.y - g.ringR })}`,
-    `L ${xy({ x: ra.x, y: ra.y - cogR })}`,
-    `A ${cogR} ${cogR} 0 0 0 ${xy(polar(ra, cogR, 110))}`,
-    `L ${xy({ x: upper.x - 4.5, y: upper.y })}`,
-    `A 4.5 4.5 0 0 0 ${xy({ x: upper.x + 4.5, y: upper.y })}`,
-    `L ${xy({ x: lower.x - 4.5, y: lower.y })}`,
-    `A 4.5 4.5 0 0 0 ${xy({ x: lower.x, y: lower.y + 4.5 })}`,
-    `L ${xy({ x: bb.x, y: bb.y + g.ringR })}`,
-    `A ${g.ringR} ${g.ringR} 0 0 0 ${xy(polar(bb, g.ringR, 0))}`,
-    `A ${g.ringR} ${g.ringR} 0 0 0 ${xy({ x: bb.x, y: bb.y - g.ringR })}`,
-    "Z",
-  ].join(" ");
+  // Chain: one closed loop over the top of the ring and cassette, round the
+  // back of the cassette, an S through the derailleur — round the front of
+  // the upper jockey wheel, then back under the lower one — and round the
+  // front of the ring. Runs are true tangents between the sprockets.
+  const chainPath = chainLoopPath([
+    { c: bb, r: g.ringR, dir: -1 },
+    { c: ra, r: cogR, dir: -1 },
+    { c: upper, r: 5, dir: 1 },
+    { c: lower, r: 5, dir: -1 },
+  ]);
 
   // Frame tubes
   const fork = g.suspension

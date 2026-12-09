@@ -219,3 +219,66 @@ export function drivetrainPoints(g: BikeGeometry) {
   const pedal = polar(g.bb, 40, 62);
   return { cogR, upper, lower, pedal };
 }
+
+/**
+ * A sprocket a belt or chain wraps. `dir` is the way the chain travels round
+ * it on screen: 1 clockwise, -1 anticlockwise (y points down).
+ */
+export interface Sprocket {
+  c: Pt;
+  r: number;
+  dir: 1 | -1;
+}
+
+/** Velocity direction of a point travelling round a sprocket. */
+const travel = (s: Sprocket, p: Pt): Pt => mul({ x: -(p.y - s.c.y), y: p.x - s.c.x }, s.dir);
+
+/**
+ * The straight run of chain leaving sprocket `a` and landing on sprocket `b`:
+ * of the four common tangents, the one whose ends move the way the chain does
+ * round both sprockets.
+ */
+function chainRun(a: Sprocket, b: Sprocket): [Pt, Pt] {
+  const d = sub(b.c, a.c);
+  const L = len(d);
+  const u = unit(d);
+  const perp = { x: -u.y, y: u.x };
+  for (const k of [1, -1]) {
+    // k = 1: both ends on the same side (outer tangent); -1: crossing (inner)
+    const c = (a.r - k * b.r) / L;
+    if (Math.abs(c) > 1) continue;
+    const s0 = Math.sqrt(1 - c * c);
+    for (const s of [s0, -s0]) {
+      const n = add(mul(u, c), mul(perp, s));
+      const p1 = add(a.c, mul(n, a.r));
+      const p2 = add(b.c, mul(n, k * b.r));
+      const t = sub(p2, p1);
+      const dot1 = t.x * travel(a, p1).x + t.y * travel(a, p1).y;
+      const dot2 = t.x * travel(b, p2).x + t.y * travel(b, p2).y;
+      if (dot1 > 0 && dot2 > 0) return [p1, p2];
+    }
+  }
+  return [a.c, b.c];
+}
+
+/**
+ * A closed chain loop round `sprockets` in order: straight runs tangent to
+ * each sprocket, joined by arcs wrapping the side the chain really sits on.
+ */
+export function chainLoopPath(sprockets: Sprocket[]): string {
+  const runs = sprockets.map((s, i) => chainRun(s, sprockets[(i + 1) % sprockets.length]));
+  const parts = [`M ${xy(runs[0][0])}`];
+  runs.forEach((run, i) => {
+    const next = sprockets[(i + 1) % sprockets.length];
+    const leave = runs[(i + 1) % runs.length][0];
+    parts.push(`L ${xy(run[1])}`);
+    // Angle swept from landing to leaving, in the direction of travel
+    const a0 = Math.atan2(run[1].y - next.c.y, run[1].x - next.c.x);
+    const a1 = Math.atan2(leave.y - next.c.y, leave.x - next.c.x);
+    let sweep = (a1 - a0) * next.dir;
+    while (sweep < 0) sweep += 2 * Math.PI;
+    const large = sweep > Math.PI ? 1 : 0;
+    parts.push(`A ${r1(next.r)} ${r1(next.r)} 0 ${large} ${next.dir === 1 ? 1 : 0} ${xy(leave)}`);
+  });
+  return `${parts.join(" ")} Z`;
+}
