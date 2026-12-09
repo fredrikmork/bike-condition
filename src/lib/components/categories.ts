@@ -27,7 +27,6 @@ const CATEGORY_MAP: Record<string, ComponentCategory> = {
   brake_cables: "Other",
   cables: "Other",
   bar_tape: "Other",
-  cleats: "Other",
 };
 
 export const CATEGORY_ORDER: ComponentCategory[] = ["Drivetrain", "Wheels", "Brakes", "Other"];

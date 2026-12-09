@@ -2,6 +2,30 @@
 
 All notable changes for this project in this file.
 
+## 2026-12-07: Redesign follow-ups — sticky bike, real cable routing, trainer, no cleats, new icons
+
+- **Sticky bike:** the app shell is now pinned to the viewport and `<main>` scrolls inside it, so the illustration stays beside the component list (sticky from `lg`). Before, `main` had `overflow-auto` without a height, which anchored `position: sticky` to a box that never scrolled.
+- **Cable routing** (`bike-illustration/cables.ts`), modelled on modern frames: housings leave the bar near the stem and make short, nested loops into ports on the front face of the head tube, so they never cut across the frame; every port sits on a tube's surface; shifting runs inside the down tube and chainstay and swings into the back of the rear derailleur (plus a front-derailleur exit on doubles); rim brakes loop to the fork crown, and the rear runs through the top tube and down inside the seatstay to exit right at the bridge caliper. Internal runs show as an x-ray line while the cable is highlighted. Only wearing cables are drawn: bikes with electronic shifting show no shift cable, and bikes with hydraulic discs show no brake lines.
+- **Chain:** drawn as one closed loop of true tangents between the sprockets (`chainLoopPath`): over the ring and cassette, round the back of the cassette, an S through the derailleur (round the front of the upper jockey wheel, back under the lower one) and round the front of the ring, drawn over the rings' teeth.
+- **Trainer:** indoor bikes sit on a direct-drive trainer (cassette on the trainer) with the fork on a fork mount; both wheels are taken off and stand beside the bike, still interactive.
+- **Cleats removed** as a component: gone from defaults, groups, categories and icons; migration `remove_cleats_component` deleted the 9 remaining rows (6 users, none customised or with history).
+- **Icons:** redrawn as duotone part icons (dog-bone chain plates, stepped cassette stack, chainring spider with bolts, cartridge bearing, derailleur cage, treaded tyre, Presta-valve tube, backing-plate pads, vented rotor, wrapped bar tape); larger tiles in the list.
+
+## 2026-12-07: Dashboard redesign with interactive, type-aware bike illustration
+
+### Layout
+- Two-column dashboard (`xl` and up): a sticky hero card with the bike illustration and stat tiles (odometer, condition, next part due, Di2/AXS battery) on the left; components on the right. Stacks on smaller screens. Content width raised to `max-w-7xl`.
+- Component groups are always-open sections (no more expand/collapse); each part is a compact row with a wear-tinted icon tile, identity line (brand/model, spec, lube, notes), slim wear bar, % and km left. Distance details moved to a tooltip; actions stay in the ⋯ menu.
+- Refreshed palette (cool neutrals, orange brand accent, brighter status colours in dark mode) and a softer status pill.
+
+### Bike illustration (`components/dashboard/bike-illustration/`)
+- Parametric SVG drawn per bike kind (`lib/bikes/visual.ts` → `resolveBikeVisual`): road, gravel, time trial (deep rims, rear disc, aero bars), MTB (suspension fork, dropper, knobbly tyres), hybrid (flat bar, fenders), e-bike (battery, motor). Bikes that ride mostly virtual are drawn clamped in a wheel-on trainer.
+- Each tracked part is coloured by wear and highlightable. Hovering a row (or a section header, or the "Next up" tile) makes that part glow while the rest of the bike fades; hovering/clicking a part in the drawing highlights the row and scrolls to it. Shared through `hoveredParts` in the bike store; warning/critical parts get pulsing pins.
+- Disc vs rim brakes follow the bike config.
+
+### Icons
+- Redrawn component icons: chain plates and rollers, toothed cassette stack, chainring on spider with crank, threaded BB cup, derailleur cage with jockey wheels, treaded tyre, tube with valve, pads on backing plates, vented rotor, cable with ferrule, three-bolt cleat, taped drop bar, plus a new frame icon for the Frame & cockpit group.
+
 ## 2026-12-02: Automated dependency updates (CI + Renovate automerge + AI agent)
 
 - **CI** (`.github/workflows/ci.yml`): `lint`, `typecheck`, `test` jobs on every PR and push to main. `next build` stays on Vercel.

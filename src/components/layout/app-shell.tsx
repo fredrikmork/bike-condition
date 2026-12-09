@@ -24,13 +24,16 @@ export function AppShell({
   return (
     <SidebarProvider>
       <AppSidebar bikes={bikes} retiredBikes={retiredBikes} bankedPartsCount={bankedParts.length} />
-      <SidebarInset>
+      {/* The inset is pinned to the viewport and <main> scrolls inside it — that
+          is what lets the bike illustration stay put (position: sticky) while
+          the component list scrolls past. */}
+      <SidebarInset className="h-svh overflow-hidden">
         <DashboardHeader
           userEmail={userEmail ?? null}
           notificationsEnabled={notificationsEnabled ?? false}
         />
-        <main className="flex-1 overflow-auto p-4 md:p-6">
-          <div className="mx-auto w-full max-w-5xl">{children}</div>
+        <main className="min-h-0 flex-1 overflow-y-auto p-4 md:p-8">
+          <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
       </SidebarInset>
       <PartsBankSheet components={bankedParts} />

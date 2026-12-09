@@ -38,7 +38,7 @@ export const COMPONENT_GROUPS: ComponentGroupDef[] = [
     // off. The catch-all flag also makes this the home for custom and legacy
     // parts, which previously floated below the groups with no heading.
     id: "frame",
-    label: "Frame",
+    label: "Frame & cockpit",
     containerType: null,
     types: [
       "brake_pads_front",
@@ -47,7 +47,6 @@ export const COMPONENT_GROUPS: ComponentGroupDef[] = [
       "brake_cables",
       "cables",
       "bar_tape",
-      "cleats",
     ],
     canBatchReplace: false,
     isCatchAll: true,

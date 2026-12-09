@@ -55,7 +55,7 @@ export function ComponentList({
       : 0;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {needsSyncCount > 0 && <SyncNudge count={needsSyncCount} />}
       {COMPONENT_GROUPS.map((group) => {
         const claimed = group.types
