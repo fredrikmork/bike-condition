@@ -600,7 +600,8 @@ export function BikeIllustration({
   const rearWheel = wheelAt("rear");
   const frontWheel = wheelAt("front");
 
-  // Chain: over the cassette, round its back, through both jockey wheels, back to the ring
+  // Chain: a closed loop — over the cassette, round its back, through both
+  // jockey wheels, back to the ring and round the front of the ring's teeth
   const chainPath = [
     `M ${xy({ x: bb.x, y: bb.y - g.ringR })}`,
     `L ${xy({ x: ra.x, y: ra.y - cogR })}`,
@@ -610,6 +611,9 @@ export function BikeIllustration({
     `L ${xy({ x: lower.x - 4.5, y: lower.y })}`,
     `A 4.5 4.5 0 0 0 ${xy({ x: lower.x, y: lower.y + 4.5 })}`,
     `L ${xy({ x: bb.x, y: bb.y + g.ringR })}`,
+    `A ${g.ringR} ${g.ringR} 0 0 0 ${xy(polar(bb, g.ringR, 0))}`,
+    `A ${g.ringR} ${g.ringR} 0 0 0 ${xy({ x: bb.x, y: bb.y - g.ringR })}`,
+    "Z",
   ].join(" ");
 
   // Frame tubes
@@ -906,23 +910,6 @@ export function BikeIllustration({
         </Part>
 
         <Part
-          k="chain"
-          label="Chain"
-          hit={<path d={chainPath} strokeWidth={10} className="bike-hit-stroke" />}
-        >
-          <path d={chainPath} fill="none" stroke="currentColor" strokeWidth={3.4} opacity={0.45} />
-          <path
-            d={chainPath}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={3.4}
-            strokeDasharray="2.6 1.6"
-            strokeLinecap="butt"
-            className="bike-flow"
-          />
-        </Part>
-
-        <Part
           k="chainrings"
           label="Chainrings"
           hit={<circle cx={bb.x} cy={bb.y} r={g.ringR + 2} className="bike-hit-fill" />}
@@ -960,6 +947,24 @@ export function BikeIllustration({
               .join(" ")}
             stroke="currentColor"
             strokeWidth={3.6}
+          />
+        </Part>
+
+        {/* The chain sits on the ring's teeth, so it's drawn over the rings */}
+        <Part
+          k="chain"
+          label="Chain"
+          hit={<path d={chainPath} strokeWidth={10} className="bike-hit-stroke" />}
+        >
+          <path d={chainPath} fill="none" stroke="currentColor" strokeWidth={3.4} opacity={0.45} />
+          <path
+            d={chainPath}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={3.4}
+            strokeDasharray="2.6 1.6"
+            strokeLinecap="butt"
+            className="bike-flow"
           />
         </Part>
 
