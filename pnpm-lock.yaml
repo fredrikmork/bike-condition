@@ -64,7 +64,7 @@ importers:
         version: 4.4.0
       lucide-react:
         specifier: ^1.21.0
-        version: 1.95.0(@types/react@19.3.4)(react@19.3.1)
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
       next:
         specifier: 16.5.3
         version: 16.5.3(@babel/core@7.29.7)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2104,8 +2104,8 @@ packages:
       ajv:
         optional: true
 
-  ajv-keywords@5.1.0:
-    resolution: {integrity: sha512-YCS/JNFAUyr5vAuhk1DWm1CBxRHW9LbJ2ozWeemrIqpbsqKjHVxYPyi5GC0rjZIT5JxJ3virVTS8wk4i/Z+krw==}
+  ajv-keywords@5.2.0:
+    resolution: {integrity: sha512-dfljBsGviY8smyQhnwG2g+uvBUKffen07BOEnNG9LC4SbhmTphazg/7Yyrxc87Mm8OzwYWr8uRmJwUX2WgNp9Q==}
     peerDependencies:
       ajv: ^8.8.2
 
@@ -2854,8 +2854,8 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-react@1.95.0:
-    resolution: {integrity: sha512-fPg1dm4dSJH0dxfjPSm08KfAXWxOm4p/uUJABiN4usg3fYueVD7pMkp7ndtHigv84aKGSTQFnpdN41f8cP0Bfg==}
+  lucide-react@1.96.0:
+    resolution: {integrity: sha512-ctA7nWIg+xWPGZZDZbvoQuwelmaE0jFLu4NDujKRCLvIH49gV7K/IC0ed+B45YeKo3Gxkd7cEnbups/9k07hhw==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -5726,7 +5726,7 @@ snapshots:
     optionalDependencies:
       ajv: 8.20.0
 
-  ajv-keywords@5.1.0(ajv@8.20.0):
+  ajv-keywords@5.2.0(ajv@8.20.0):
     dependencies:
       ajv: 8.20.0
       fast-deep-equal: 3.1.3
@@ -6492,7 +6492,7 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@1.95.0(@types/react@19.3.4)(react@19.3.1):
+  lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
@@ -6855,7 +6855,7 @@ snapshots:
       '@types/json-schema': 7.0.15
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
-      ajv-keywords: 5.1.0(ajv@8.20.0)
+      ajv-keywords: 5.2.0(ajv@8.20.0)
     optionalDependencies:
       webpack: 5.105.2(postcss@8.5.35)
 
