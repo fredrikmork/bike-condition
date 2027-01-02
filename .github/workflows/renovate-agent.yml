@@ -224,7 +224,7 @@ jobs:
       # ------------------------------------------------------------------- fix
       - name: Set up pnpm
         if: steps.plan.outputs.fix == 'true'
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Set up Node
         if: steps.plan.outputs.fix == 'true'
