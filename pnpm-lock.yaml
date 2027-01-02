@@ -64,7 +64,7 @@ importers:
         version: 4.4.0
       lucide-react:
         specifier: ^1.21.0
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+        version: 1.97.0(@types/react@19.3.4)(react@19.3.1)
       next:
         specifier: 16.5.3
         version: 16.5.3(@babel/core@7.29.7)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2334,8 +2334,8 @@ packages:
     resolution: {integrity: sha512-QnT3ioXm47iCbUZ4yz+I04XStINU9hslvd0XuifFqp9VjkEP3tOAhmhfbRCn4W5uFlpP76XqzFh4eQ8wRGRWMQ==}
     engines: {node: '>=10.13.0'}
 
-  enhanced-resolve@5.27.3:
-    resolution: {integrity: sha512-2NjfiEb9rnQdwYRribMsOKy+XV7pCs4tMw3Irqmdfw6re4dHxGdTkrbdXH54kdkOy2SOPN191ORPDpWN4K9zQQ==}
+  enhanced-resolve@5.29.0:
+    resolution: {integrity: sha512-KM4F/Lc4VUoMZgUOadihSzih4E8VYBhqACwPFmlPMvzYQ1WVzaqu4otwOQPsV54iA57LRrDpwIOakcWiqT260g==}
     engines: {node: '>=10.13.0'}
 
   es-abstract-get@1.0.0:
@@ -2866,8 +2866,8 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-react@1.96.0:
-    resolution: {integrity: sha512-ctA7nWIg+xWPGZZDZbvoQuwelmaE0jFLu4NDujKRCLvIH49gV7K/IC0ed+B45YeKo3Gxkd7cEnbups/9k07hhw==}
+  lucide-react@1.97.0:
+    resolution: {integrity: sha512-2rQUrjTLA4C1kz0u7cG1TqnO01Ys80NhLFv0USPCGLTRc3O4gUkkYuePkyoxC1dxNpx05OiWggv76Wzm1GG5Pw==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -3214,8 +3214,8 @@ packages:
   scheduler@0.28.0:
     resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
 
-  schema-utils@4.8.8:
-    resolution: {integrity: sha512-wwFYd8/1KlKvV3MV5zGIr0EjWXyex+2OMrtQSDmhtQDLOYeTpW03esDLL5gYpkSeu8umKhz/0yn5XeO5LHV60g==}
+  schema-utils@4.8.9:
+    resolution: {integrity: sha512-efSN1zBTefav5omhYG5oUddq8VmjILk7h4FhFMHxgP9LSo8Eo0PyWY8UvPUTGR+DAGKUTLr/lZ23ZLaihF+vAg==}
     engines: {node: '>= 10.13.0'}
     hasBin: true
     peerDependencies:
@@ -3701,8 +3701,8 @@ packages:
       jsdom:
         optional: true
 
-  watchpack@2.9.1:
-    resolution: {integrity: sha512-eV2Jj8AnRGWphzL0y2Xfda7Pg/HZOhxPNxkxCmKxNz/DdmjjUk4CN9FDUskCR8DNNDP+zjtnPuW5fwcE8SZnRQ==}
+  watchpack@2.9.3:
+    resolution: {integrity: sha512-MK+8dB2dTRthB7txx/Za6QvJZE/yiEpCKYRZJ94/TxW8ry50gq8W1jWRFG6ZGPuUUQmjvMAHsQzoaa02XjS2Fw==}
     engines: {node: '>=10.13.0'}
 
   webidl-conversions@4.0.2:
@@ -3711,8 +3711,8 @@ packages:
   webpack-sources@1.4.3:
     resolution: {integrity: sha512-lgTS3Xhv1lCOKo7SA5TjKXMjpSM4sBjNV5+q2bqesbSPs5FjGmU6jjtBSkX9b4qW87vDIsCIlUPOEhbZrMdjeQ==}
 
-  webpack-sources@3.8.1:
-    resolution: {integrity: sha512-OjcooOB+EABwfODAWGMN+SU8RLET9q1maeasrRq1gHprkMwRV0N6xwEOrZsHyZPuNFBaY6StBn9TZUIOgXPHig==}
+  webpack-sources@3.8.2:
+    resolution: {integrity: sha512-cauv7BBmEmRWy4H6++uGu08MF3CrUtFZeOSBo8Ak6cY4huNjh6w//lglBdRGwFEgH6MawJdmIEMSqpM0Zm1EfA==}
     engines: {node: '>=10.13.0'}
 
   webpack@5.105.2:
@@ -6011,7 +6011,7 @@ snapshots:
       graceful-fs: 4.2.12
       tapable: 2.3.4
 
-  enhanced-resolve@5.27.3:
+  enhanced-resolve@5.29.0:
     dependencies:
       graceful-fs: 4.2.12
       tapable: 2.3.6
@@ -6547,7 +6547,7 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1):
+  lucide-react@1.97.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
@@ -6905,7 +6905,7 @@ snapshots:
 
   scheduler@0.28.0: {}
 
-  schema-utils@4.8.8(webpack@5.105.2(postcss@8.5.35)):
+  schema-utils@4.8.9(webpack@5.105.2(postcss@8.5.35)):
     dependencies:
       '@types/json-schema': 7.0.15
       ajv: 8.21.0
@@ -7155,7 +7155,7 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
-      schema-utils: 4.8.8(webpack@5.105.2(postcss@8.5.35))
+      schema-utils: 4.8.9(webpack@5.105.2(postcss@8.5.35))
       terser: 5.51.4
       webpack: 5.105.2(postcss@8.5.35)
     optionalDependencies:
@@ -7350,7 +7350,7 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  watchpack@2.9.1:
+  watchpack@2.9.3:
     dependencies:
       graceful-fs: 4.2.12
 
@@ -7361,7 +7361,7 @@ snapshots:
       source-list-map: 2.0.1
       source-map: 0.6.1
 
-  webpack-sources@3.8.1: {}
+  webpack-sources@3.8.2: {}
 
   webpack@5.105.2(postcss@8.5.35):
     dependencies:
@@ -7375,7 +7375,7 @@ snapshots:
       acorn-import-phases: 1.0.4(acorn@8.19.2)
       browserslist: 4.28.2
       chrome-trace-event: 1.0.4
-      enhanced-resolve: 5.27.3
+      enhanced-resolve: 5.29.0
       es-module-lexer: 2.3.2
       eslint-scope: 5.1.1
       events: 3.3.0
@@ -7385,11 +7385,11 @@ snapshots:
       loader-runner: 4.3.2
       mime-types: 2.1.35
       neo-async: 2.6.2
-      schema-utils: 4.8.8(webpack@5.105.2(postcss@8.5.35))
+      schema-utils: 4.8.9(webpack@5.105.2(postcss@8.5.35))
       tapable: 2.3.6
       terser-webpack-plugin: 5.6.1(postcss@8.5.35)(webpack@5.105.2(postcss@8.5.35))
-      watchpack: 2.9.1
-      webpack-sources: 3.8.1
+      watchpack: 2.9.3
+      webpack-sources: 3.8.2
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@swc/core'
