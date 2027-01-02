@@ -123,7 +123,7 @@ jobs:
       MARKER: "<!-- renovate-agent:sha=${{ needs.gate.outputs.head_sha }} mode=${{ needs.gate.outputs.mode }} -->"
     steps:
       - name: Check out the Renovate commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.gate.outputs.head_sha }}
           fetch-depth: 0
